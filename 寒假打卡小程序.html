@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五年级寒假打卡助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <!-- 内联数据区 -->
+    <script>
+        const scheduleData = [
+            {"time": "9:00-9:30", "activities": {"周一": ["英语打卡"], "周二": ["英语打卡"], "周三": ["英语打卡"], "周四": ["英语打卡"], "周五": ["英语打卡"], "周六": ["学而思", "科学课"], "周日": ["英语打卡"]}},
+            {"time": "9:30-10:30", "activities": {"周一": ["寒假作业"], "周二": ["寒假作业"], "周三": ["寒假作业"], "周四": ["寒假作业"], "周五": ["寒假作业"], "周六": [], "周日": ["户外活动"]}},
+            {"time": "10:30-11:00", "activities": {"周一": ["数学预习"], "周二": ["数学", "网课"], "周三": ["数学预习"], "周四": ["数学", "网课"], "周五": ["数学", "网课"], "周六": ["单元测试"], "周日": []}},
+            {"time": "11:00-11:30", "activities": {"周一": [], "周二": [], "周三": [], "周四": [], "周五": [], "周六": [], "周日": []}},
+            {"time": "11:30-12:30", "activities": {"周一": ["自由安排"], "周二": [], "周三": ["自由安排"], "周四": [], "周五": [], "周六": [], "周日": []}},
+            {"time": "12:30-13:30", "activities": {"周一": ["午饭"], "周二": ["午饭"], "周三": ["午饭"], "周四": ["午饭"], "周五": ["午饭"], "周六": ["午饭"], "周日": ["午饭"]}},
+            {"time": "13:30-14:00", "activities": {"周一": ["语文", "预习"], "周二": ["数学预习"], "周三": ["语文", "预习"], "周四": ["自由安排"], "周五": ["数学预习"], "周六": ["自由安排"], "周日": ["自由安排"]}},
+            {"time": "14:00-15:00", "activities": {"周一": [], "周二": [], "周三": [], "周四": ["国际象棋"], "周五": [], "周六": ["击剑大课训练+小课"], "周日": ["击剑大课训练+体能"]}},
+            {"time": "15:00-15:30", "activities": {"周一": ["户外", "活动"], "周二": [], "周三": ["击剑小课"], "周四": ["户外活动"], "周五": ["自由安排"], "周六": [], "周日": []}},
+            {"time": "15:30-16:00", "activities": {"周一": [], "周二": ["体能训练"], "周三": [], "周四": [], "周五": [], "周六": [], "周日": []}},
+            {"time": "16:30-17:00", "activities": {"周一": [], "周二": [], "周三": ["击剑大课", "训练"], "周四": [], "周五": ["晚饭"], "周六": [], "周日": []}},
+            {"time": "17:00-18:30", "activities": {"周一": ["晚饭"], "周二": ["击剑大课训练"], "周三": [], "周四": ["自由安排"], "周五": ["击剑集训"], "周六": [], "周日": []}},
+            {"time": "18:30-19:00", "activities": {"周一": ["英语", "网课"], "周二": [], "周三": [], "周四": ["晚饭"], "周五": [], "周六": ["晚饭"], "周日": ["晚饭"]}},
+            {"time": "19:00-20:30", "activities": {"周一": [], "周二": ["晚饭"], "周三": ["晚饭"], "周四": ["数学预习"], "周五": [], "周六": ["单元测试"], "周日": ["自由安排"]}},
+            {"time": "20:30-21:00", "activities": {"周一": ["检查作业"], "周二": ["检查作业"], "周三": ["检查作业"], "周四": ["检查作业"], "周五": [], "周六": [], "周日": []}},
+            {"time": "21:00-21:30", "activities": {"周一": [], "周二": [], "周三": [], "周四": [], "周五": [], "周六": [], "周日": []}},
+            {"time": "21:30-22:00", "activities": {"周一": ["英语打卡"], "周二": ["英语打卡"], "周三": ["英语打卡"], "周四": ["英语打卡"], "周五": ["英语打卡"], "周六": ["英语打卡"], "周日": ["英语打卡"]}}
+        ];
+
+        const activitiesList = ["体能训练", "击剑大课", "击剑大课训练", "击剑大课训练+体能", "击剑大课训练+小课", "击剑小课", "击剑集训", "午饭", "单元测试", "国际象棋", "学而思", "寒假作业", "户外", "户外活动", "数学", "数学预习", "晚饭", "检查作业", "活动", "科学课", "网课", "自由安排", "英语", "英语打卡", "训练", "语文", "预习"];
+
+        const weekdays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+    </script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-calendar-check text-2xl text-blue-600"></i>
+                <h1 class="text-xl font-bold text-gray-800">寒假打卡助手</h1>
+            </div>
+            <div class="text-right">
+                <div id="current-date" class="text-sm text-gray-600"></div>
+                <div id="current-weekday" class="text-lg font-semibold text-blue-600"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- 打卡统计卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white rounded-xl shadow-lg p-4 flex items-center">
+                <div class="bg-green-100 p-3 rounded-full">
+                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-600">今日已完成</p>
+                    <p id="today-completed" class="text-2xl font-bold text-gray-800">0</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-4 flex items-center">
+                <div class="bg-blue-100 p-3 rounded-full">
+                    <i class="fas fa-tasks text-blue-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-600">今日总任务</p>
+                    <p id="today-total" class="text-2xl font-bold text-gray-800">0</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-4 flex items-center">
+                <div class="bg-purple-100 p-3 rounded-full">
+                    <i class="fas fa-percentage text-purple-600 text-xl"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-600">完成率</p>
+                    <p id="today-progress" class="text-2xl font-bold text-gray-800">0%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 进度条 -->
+        <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm font-medium text-gray-700">今日进度</span>
+                <span id="progress-text" class="text-sm font-medium text-blue-600">0%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- 今日安排 -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-clock text-blue-600 mr-2"></i>
+                今日安排
+            </h2>
+            <div id="today-schedule" class="space-y-4">
+                <!-- 今日安排将通过JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 完整周计划 -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-table text-green-600 mr-2"></i>
+                完整周计划
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">时间</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">周一</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">周二</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">周三</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">周四</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">周五</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">周六</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">周日</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weekly-schedule" class="bg-white divide-y divide-gray-200">
+                        <!-- 周计划将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 打卡统计图表 -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fas fa-chart-pie text-purple-600 mr-2"></i>
+                打卡统计
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <canvas id="completion-chart"></canvas>
+                </div>
+                <div>
+                    <canvas id="activity-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white shadow-lg py-4 mt-8">
+        <div class="container mx-auto px-4 text-center text-gray-600">
+            <p>五年级寒假打卡助手 © 2024</p>
+            <p class="text-sm mt-1">祝小朋友寒假愉快，学习进步！</p>
+        </div>
+    </footer>
+
+    <script>
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置当前日期和星期
+            updateCurrentDate();
+            
+            // 加载打卡记录
+            loadCheckinData();
+            
+            // 生成今日安排
+            generateTodaySchedule();
+            
+            // 生成周计划
+            generateWeeklySchedule();
+            
+            // 更新统计数据
+            updateStatistics();
+            
+            // 生成图表
+            generateCharts();
+        });
+
+        // 更新当前日期和星期
+        function updateCurrentDate() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+            const weekdayStr = weekdays[now.getDay()];
+            
+            document.getElementById('current-date').textContent = dateStr;
+            document.getElementById('current-weekday').textContent = weekdayStr;
+        }
+
+        // 加载打卡记录
+        function loadCheckinData() {
+            const today = new Date().toISOString().split('T')[0];
+            if (!localStorage.getItem('checkinData')) {
+                localStorage.setItem('checkinData', JSON.stringify({}));
+            }
+            
+            const checkinData = JSON.parse(localStorage.getItem('checkinData'));
+            if (!checkinData[today]) {
+                checkinData[today] = {};
+                localStorage.setItem('checkinData', JSON.stringify(checkinData));
+            }
+        }
+
+        // 生成今日安排
+        function generateTodaySchedule() {
+            const today = new Date();
+            const weekdayStr = weekdays[today.getDay()];
+            const todaySchedule = document.getElementById('today-schedule');
+            
+            let totalTasks = 0;
+            let completedTasks = 0;
+            
+            scheduleData.forEach(item => {
+                const activities = item.activities[weekdayStr] || [];
+                if (activities.length > 0) {
+                    totalTasks += activities.length;
+                    
+                    const scheduleItem = document.createElement('div');
+                    scheduleItem.className = 'border-l-4 border-blue-500 pl-4 py-2 bg-blue-50 rounded-r-lg';
+                    
+                    let timeHtml = `<div class="font-semibold text-gray-800 mb-2">${item.time}</div>`;
+                    let activitiesHtml = '';
+                    
+                    activities.forEach(activity => {
+                        const taskId = `${item.time}-${activity}`;
+                        const isCompleted = isTaskCompleted(taskId);
+                        
+                        if (isCompleted) completedTasks++;
+                        
+                        activitiesHtml += `
+                            <div class="flex items-center justify-between mb-1">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="${taskId}" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" 
+                                        ${isCompleted ? 'checked' : ''} onchange="toggleTask('${taskId}')">
+                                    <label for="${taskId}" class="ml-2 text-gray-700 ${isCompleted ? 'line-through text-gray-500' : ''}">${activity}</label>
+                                </div>
+                                <span class="text-xs text-gray-500">${isCompleted ? '✓ 已完成' : '⏰ 待完成'}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    scheduleItem.innerHTML = timeHtml + activitiesHtml;
+                    todaySchedule.appendChild(scheduleItem);
+                }
+            });
+            
+            // 更新今日统计
+            document.getElementById('today-completed').textContent = completedTasks;
+            document.getElementById('today-total').textContent = totalTasks;
+            
+            const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            document.getElementById('today-progress').textContent = `${progress}%`;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${progress}%`;
+        }
+
+        // 生成周计划表格
+        function generateWeeklySchedule() {
+            const weeklySchedule = document.getElementById('weekly-schedule');
+            
+            scheduleData.forEach(item => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors duration-200';
+                
+                let timeCell = `<td class="px-4 py-3 text-sm font-medium text-gray-900">${item.time}</td>`;
+                let dayCells = '';
+                
+                ['周一', '周二', '周三', '周四', '周五', '周六', '周日'].forEach(day => {
+                    const activities = item.activities[day] || [];
+                    let activitiesHtml = '';
+                    
+                    if (activities.length > 0) {
+                        activities.forEach(activity => {
+                            activitiesHtml += `<div class="text-sm text-gray-700 py-1">${activity}</div>`;
+                        });
+                    } else {
+                        activitiesHtml = '<div class="text-sm text-gray-400 italic">休息</div>';
+                    }
+                    
+                    dayCells += `<td class="px-4 py-3 border-l border-gray-200">${activitiesHtml}</td>`;
+                });
+                
+                row.innerHTML = timeCell + dayCells;
+                weeklySchedule.appendChild(row);
+            });
+        }
+
+        // 切换任务完成状态
+        function toggleTask(taskId) {
+            const today = new Date().toISOString().split('T')[0];
+            const checkinData = JSON.parse(localStorage.getItem('checkinData'));
+            
+            checkinData[today][taskId] = !checkinData[today][taskId];
+            localStorage.setItem('checkinData', JSON.stringify(checkinData));
+            
+            // 更新页面
+            const checkbox = document.getElementById(taskId);
+            const label = checkbox.nextElementSibling;
+            
+            if (checkbox.checked) {
+                label.classList.add('line-through', 'text-gray-500');
+                checkbox.nextElementSibling.nextElementSibling.textContent = '✓ 已完成';
+            } else {
+                label.classList.remove('line-through', 'text-gray-500');
+                checkbox.nextElementSibling.nextElementSibling.textContent = '⏰ 待完成';
+            }
+            
+            // 更新统计
+            updateStatistics();
+            generateCharts();
+        }
+
+        // 检查任务是否完成
+        function isTaskCompleted(taskId) {
+            const today = new Date().toISOString().split('T')[0];
+            const checkinData = JSON.parse(localStorage.getItem('checkinData'));
+            
+            return checkinData[today] && checkinData[today][taskId] === true;
+        }
+
+        // 更新统计数据
+        function updateStatistics() {
+            const today = new Date().toISOString().split('T')[0];
+            const checkinData = JSON.parse(localStorage.getItem('checkinData'));
+            
+            const todayData = checkinData[today] || {};
+            const weekdayStr = weekdays[new Date().getDay()];
+            
+            let totalTasks = 0;
+            let completedTasks = 0;
+            
+            scheduleData.forEach(item => {
+                const activities = item.activities[weekdayStr] || [];
+                totalTasks += activities.length;
+                
+                activities.forEach(activity => {
+                    const taskId = `${item.time}-${activity}`;
+                    if (todayData[taskId]) {
+                        completedTasks++;
+                    }
+                });
+            });
+            
+            document.getElementById('today-completed').textContent = completedTasks;
+            document.getElementById('today-total').textContent = totalTasks;
+            
+            const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            document.getElementById('today-progress').textContent = `${progress}%`;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${progress}%`;
+        }
+
+        // 生成图表
+        function generateCharts() {
+            // 完成情况饼图
+            const ctx1 = document.getElementById('completion-chart').getContext('2d');
+            const today = new Date().toISOString().split('T')[0];
+            const checkinData = JSON.parse(localStorage.getItem('checkinData'));
+            const todayData = checkinData[today] || {};
+            const weekdayStr = weekdays[new Date().getDay()];
+            
+            let totalTasks = 0;
+            let completedTasks = 0;
+            
+            scheduleData.forEach(item => {
+                const activities = item.activities[weekdayStr] || [];
+                totalTasks += activities.length;
+                
+                activities.forEach(activity => {
+                    const taskId = `${item.time}-${activity}`;
+                    if (todayData[taskId]) {
+                        completedTasks++;
+                    }
+                });
+            });
+            
+            // 销毁旧图表
+            if (window.completionChart) {
+                window.completionChart.destroy();
+            }
+            
+            window.completionChart = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['已完成', '未完成'],
+                    datasets: [{
+                        data: [completedTasks, totalTasks - completedTasks],
+                        backgroundColor: ['#10B981', '#EF4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: '今日完成情况'
+                        }
+                    }
+                }
+            });
+
+            // 活动类型柱状图
+            const ctx2 = document.getElementById('activity-chart').getContext('2d');
+            
+            // 统计各类活动的数量
+            const activityCounts = {};
+            scheduleData.forEach(item => {
+                Object.values(item.activities).forEach(activities => {
+                    activities.forEach(activity => {
+                        activityCounts[activity] = (activityCounts[activity] || 0) + 1;
+                    });
+                });
+            });
+            
+            // 获取前8个最常见的活动
+            const topActivities = Object.entries(activityCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 8);
+            
+            // 销毁旧图表
+            if (window.activityChart) {
+                window.activityChart.destroy();
+            }
+            
+            window.activityChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: topActivities.map(item => item[0]),
+                    datasets: [{
+                        label: '活动次数',
+                        data: topActivities.map(item => item[1]),
+                        backgroundColor: '#3B82F6',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '主要活动统计'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
